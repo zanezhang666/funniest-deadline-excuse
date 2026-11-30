@@ -33,6 +33,12 @@ function main(): void {
   if (EXCUSE.trim().length === 0) {
     throw new Error("excuse must not be only whitespace");
   }
+  // The entry is one line: a stray line break in the constant would
+  // silently write a multi-line file and fail the gate, so reject it
+  // here instead of shipping a bad entry.
+  if (EXCUSE.includes("\n") || EXCUSE.includes("\r")) {
+    throw new Error("excuse must be a single line, no line breaks");
+  }
 
   const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "output";
   mkdirSync(outDir, { recursive: true });
